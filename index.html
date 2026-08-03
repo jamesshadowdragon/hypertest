@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoidLure · hyperlink gen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* black & white gradient + glass */
+    body {
+      background: linear-gradient(145deg, #0b0b0b 0%, #1a1a1a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: 1.5rem;
+      transition: background 0.5s ease;
+    }
+    body.theme-aurora { background: linear-gradient(145deg, #0a1a2a 0%, #1a2a4a 100%); }
+    body.theme-twilight { background: linear-gradient(145deg, #1a0a2a 0%, #2a1a3a 100%); }
+    body.theme-lavender { background: linear-gradient(145deg, #1a0a3a 0%, #2a1a4a 100%); }
+    body.theme-mint { background: linear-gradient(145deg, #0a1a1a 0%, #1a2a2a 100%); }
+    body.theme-nebula { background: linear-gradient(145deg, #1a0a3a 0%, #2a1a5a 100%); }
+    body.theme-forest { background: linear-gradient(145deg, #0a1a0a 0%, #1a2a1a 100%); }
+    body.theme-moonlight { background: linear-gradient(145deg, #1a1a2a 0%, #2a2a3a 100%); }
+    body.theme-ocean { background: linear-gradient(145deg, #0a1a3a 0%, #1a2a4a 100%); }
+    body.theme-sunset { background: linear-gradient(145deg, #3a1a0a 0%, #4a2a1a 100%); }
+    body.theme-crimson { background: linear-gradient(145deg, #3a0a0a 0%, #4a1a1a 100%); }
+    body.theme-light { background: linear-gradient(145deg, #e8e8e8 0%, #d0d0d0 100%); }
+
+    .card {
+      background: rgba(18, 18, 18, 0.8);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8);
+      transition: all 0.4s ease;
+    }
+    .card.theme-aurora { background: rgba(20, 40, 60, 0.85); border-color: rgba(100, 200, 255, 0.2); }
+    .card.theme-twilight { background: rgba(40, 20, 60, 0.85); border-color: rgba(180, 100, 200, 0.2); }
+    .card.theme-lavender { background: rgba(50, 30, 70, 0.85); border-color: rgba(200, 150, 255, 0.2); }
+    .card.theme-mint { background: rgba(20, 50, 50, 0.85); border-color: rgba(100, 255, 200, 0.2); }
+    .card.theme-nebula { background: rgba(40, 20, 70, 0.85); border-color: rgba(150, 100, 255, 0.2); }
+    .card.theme-forest { background: rgba(20, 50, 20, 0.85); border-color: rgba(100, 200, 100, 0.2); }
+    .card.theme-moonlight { background: rgba(40, 40, 60, 0.85); border-color: rgba(200, 200, 220, 0.2); }
+    .card.theme-ocean { background: rgba(20, 40, 70, 0.85); border-color: rgba(50, 150, 255, 0.2); }
+    .card.theme-sunset { background: rgba(70, 40, 20, 0.85); border-color: rgba(255, 150, 100, 0.2); }
+    .card.theme-crimson { background: rgba(70, 20, 20, 0.85); border-color: rgba(255, 80, 80, 0.2); }
+    .card.theme-light { background: rgba(240, 240, 240, 0.9); border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.2); }
+
+    .input-dark {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      color: #f0f0f0;
+      transition: all 0.3s ease;
+    }
+    .input-dark:focus {
+      border-color: #888;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+    }
+    .card.theme-light .input-dark {
+      background: #ffffff;
+      border-color: #cccccc;
+      color: #111111;
+    }
+    .card.theme-light .input-dark:focus {
+      border-color: #666;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background: #2a2a2a;
+      color: white;
+      border: 1px solid #3a3a3a;
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: #3d3d3d;
+      border-color: #777;
+      transform: scale(0.97);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      transform: none;
+    }
+    .card.theme-light .btn-primary {
+      background: #e0e0e0;
+      color: #111;
+      border-color: #bbbbbb;
+    }
+    .card.theme-light .btn-primary:hover {
+      background: #cccccc;
+    }
+
+    .link-highlight {
+      color: #d0d0d0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-color: #444;
+      transition: color 0.3s ease;
+    }
+    .link-highlight:hover {
+      color: white;
+    }
+    .card.theme-light .link-highlight {
+      color: #333;
+      text-decoration-color: #aaa;
+    }
+    .card.theme-light .link-highlight:hover {
+      color: #000;
+    }
+
+    .gradient-text {
+      background: linear-gradient(to right, #f0f0f0, #b0b0b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .card.theme-light .gradient-text {
+      background: linear-gradient(to right, #333, #666);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .copy-btn {
+      background: #1f1f1f;
+      border: 1px solid #333;
+      color: #ccc;
+      transition: 0.1s;
+    }
+    .copy-btn:hover {
+      background: #2c2c2c;
+      color: white;
+    }
+    .card.theme-light .copy-btn {
+      background: #e0e0e0;
+      border-color: #ccc;
+      color: #333;
+    }
+    .card.theme-light .copy-btn:hover {
+      background: #d0d0d0;
+      color: #000;
+    }
+
+    .theme-tag {
+      background: #222;
+      border: 1px solid #333;
+      font-size: 0.65rem;
+      padding: 0.15rem 0.7rem;
+      border-radius: 30px;
+      color: #ccc;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .theme-tag:hover {
+      background: #333;
+      border-color: #555;
+      transform: scale(1.05);
+    }
+    .theme-tag.active {
+      background: #3d3d3d;
+      border-color: #888;
+      color: white;
+    }
+    .card.theme-light .theme-tag {
+      background: #e8e8e8;
+      border-color: #ccc;
+      color: #333;
+    }
+    .card.theme-light .theme-tag:hover {
+      background: #d8d8d8;
+    }
+    .card.theme-light .theme-tag.active {
+      background: #bbb;
+      border-color: #888;
+      color: #000;
+    }
+
+    .history-item {
+      border-bottom: 1px solid #262626;
+      padding: 0.3rem 0;
+      font-size: 0.75rem;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    .card.theme-light .history-item {
+      border-bottom-color: #ddd;
+      color: #333;
+    }
+    .card.theme-light .history-item a {
+      color: #555;
+    }
+    .card.theme-light .history-item a:hover {
+      color: #000;
+    }
+
+    #historyContainer {
+      background: #111;
+      border-color: #252525;
+      transition: all 0.3s ease;
+    }
+    .card.theme-light #historyContainer {
+      background: #f5f5f5;
+      border-color: #ddd;
+    }
+
+    .theme-row-bg {
+      background: #1a1a1a;
+      border-color: #2a2a2a;
+      transition: all 0.3s ease;
+    }
+    .card.theme-light .theme-row-bg {
+      background: #f0f0f0;
+      border-color: #ddd;
+    }
+
+    select {
+      transition: all 0.3s ease;
+    }
+    .card.theme-light select {
+      background: #ffffff !important;
+      border-color: #cccccc !important;
+      color: #111111 !important;
+    }
+
+    /* Code block style */
+    .code-block {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.75rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    .card.theme-light .code-block {
+      background: #f0f0f0;
+      border-color: #ccc;
+    }
+    .code-block .code-text {
+      color: #e0e0e0;
+      word-break: break-all;
+      flex: 1;
+    }
+    .card.theme-light .code-block .code-text {
+      color: #222;
+    }
+    .code-block .code-copy-btn {
+      background: #1f1f1f;
+      border: 1px solid #333;
+      color: #ccc;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: 0.1s;
+      white-space: nowrap;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .code-block .code-copy-btn:hover {
+      background: #2c2c2c;
+      color: white;
+    }
+    .card.theme-light .code-block .code-copy-btn {
+      background: #e0e0e0;
+      border-color: #ccc;
+      color: #333;
+    }
+    .card.theme-light .code-block .code-copy-btn:hover {
+      background: #d0d0d0;
+      color: #000;
+    }
+
+    /* Markdown block style */
+    .markdown-block {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-top: 0.75rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    .card.theme-light .markdown-block {
+      background: #f0f0f0;
+      border-color: #ccc;
+    }
+    .markdown-block .markdown-text {
+      color: #e0e0e0;
+      word-break: break-all;
+      flex: 1;
+    }
+    .card.theme-light .markdown-block .markdown-text {
+      color: #222;
+    }
+    .markdown-block .markdown-copy-btn {
+      background: #1f1f1f;
+      border: 1px solid #333;
+      color: #ccc;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: 0.1s;
+      white-space: nowrap;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .markdown-block .markdown-copy-btn:hover {
+      background: #2c2c2c;
+      color: white;
+    }
+    .card.theme-light .markdown-block .markdown-copy-btn {
+      background: #e0e0e0;
+      border-color: #ccc;
+      color: #333;
+    }
+    .card.theme-light .markdown-block .markdown-copy-btn:hover {
+      background: #d0d0d0;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Card -->
+  <div class="max-w-2xl w-full">
+
+    <!-- Brand / top bar: VoidLure -->
+    <div class="flex items-center justify-between mb-4 text-white">
+      <div>
+        <h1 class="text-4xl font-black tracking-tight">
+          <span class="gradient-text">VoidLure</span>
+        </h1>
+        <span class="text-[10px] text-gray-500 tracking-[0.2em] font-light ml-1">HYPERLINK</span>
+      </div>
+      <div class="flex gap-6 text-sm text-gray-300">
+        <a href="#" onclick="showTutorial(); return false;" class="hover:text-white border-b border-transparent hover:border-white/30 transition-all">Tutorials</a>
+        <a href="https://discord.gg/3MD46Af4tD" target="_blank" class="hover:text-white border-b border-transparent hover:border-white/30 transition-all">Discord</a>
+      </div>
+    </div>
+
+    <!-- Theme row -->
+    <div class="theme-row-bg flex flex-wrap items-center gap-2 rounded-full px-4 py-2 mb-5 text-xs border">
+      <span class="font-medium text-gray-400 tracking-wider text-[10px]">THEME</span>
+      <span class="theme-tag active" data-theme="default">Default</span>
+      <span class="theme-tag" data-theme="aurora">Aurora</span>
+      <span class="theme-tag" data-theme="twilight">Twilight</span>
+      <span class="theme-tag" data-theme="lavender">Lavender</span>
+      <span class="theme-tag" data-theme="mint">Mint</span>
+      <span class="theme-tag" data-theme="nebula">Nebula</span>
+      <span class="theme-tag" data-theme="forest">Forest</span>
+      <span class="theme-tag" data-theme="moonlight">Moonlight</span>
+      <span class="theme-tag" data-theme="ocean">Ocean</span>
+      <span class="theme-tag" data-theme="sunset">Sunset</span>
+      <span class="theme-tag" data-theme="crimson">Crimson</span>
+      <span class="theme-tag" data-theme="light">Light</span>
+    </div>
+
+    <!-- Link type / dest / shorten -->
+    <div class="card rounded-3xl p-6 md:p-7 text-white">
+      <!-- TYPE row -->
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-400 font-medium">TYPE</span>
+          <select id="linkType" class="bg-[#1e1e1e] border border-[#333] text-white rounded-full px-3 py-1.5 text-xs transition-all">
+            <option>Plain</option>
+            <option selected>Profile</option>
+            <option>Community</option>
+            <option>Private Server</option>
+          </select>
+        </div>
+        <div class="flex-1 min-w-[160px]">
+          <label class="text-[10px] text-gray-400 block">DESTINATION URL</label>
+          <input id="urlInput" type="url" inputmode="url" placeholder="https://www.roblox.com/users/3095250/profile" value="https://www.roblox.ly/users/8028323792/profile" class="w-full input-dark rounded-full px-4 py-2.5 text-sm placeholder-gray-500" />
+        </div>
+        <button id="shortenBtn" class="btn-primary px-6 py-2.5 rounded-full font-medium text-sm whitespace-nowrap">SHORTEN</button>
+      </div>
+
+      <!-- Result area -->
+      <div id="result" class="mt-3 hidden">
+        <div class="bg-[#141414] rounded-2xl p-4 border border-[#2a2a2a] transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+              <span class="text-gray-400 text-xs">🔗</span>
+              <a id="shortLink" href="#" target="_blank" rel="noopener" class="link-highlight break-all text-sm flex-1"></a>
+            </div>
+            <button id="copyBtn" class="copy-btn text-xs px-4 py-1.5 rounded-full font-mono">copy</button>
+          </div>
+          <div class="flex items-center gap-2 mt-2 text-[10px] text-gray-500">
+            <span>📋 Save history locally</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Markdown Block (moved to top) -->
+      <div id="markdownBlock" class="markdown-block hidden">
+        <span class="markdown-text" id="markdownText"></span>
+        <button class="markdown-copy-btn" id="markdownCopyBtn">copy</button>
+      </div>
+
+      <!-- 3 Code Blocks -->
+      <div id="codeBlocks" class="hidden">
+        <div class="code-block" id="block1">
+          <span class="code-text" id="codeText1"></span>
+          <button class="code-copy-btn" data-target="codeText1">copy</button>
+        </div>
+        <div class="code-block" id="block2">
+          <span class="code-text" id="codeText2"></span>
+          <button class="code-copy-btn" data-target="codeText2">copy</button>
+        </div>
+        <div class="code-block" id="block3">
+          <span class="code-text" id="codeText3"></span>
+          <button class="code-copy-btn" data-target="codeText3">copy</button>
+        </div>
+      </div>
+
+      <!-- History list -->
+      <div id="historyContainer" class="mt-4 rounded-2xl p-3 border max-h-32 overflow-y-auto">
+        <div id="historyList" class="text-gray-400 text-xs">
+          <div class="text-gray-500 italic flex items-center gap-1"><span>⌛</span> no links yet</div>
+        </div>
+      </div>
+
+      <!-- footer -->
+      <div class="flex justify-between items-center mt-4 text-[10px] text-gray-500 border-t border-[#252525] pt-3">
+        <span>⬇ drop anywhere.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tutorial Modal -->
+  <div id="tutorialModal" class="fixed inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm z-50 hidden" style="display:none;">
+    <div class="max-w-md w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-6 text-white">
+      <h2 class="text-2xl font-bold gradient-text mb-4">📚 Tutorial</h2>
+      <div class="space-y-3 text-sm text-gray-300">
+        <p>1. <strong>Paste</strong> any URL in the input field</p>
+        <p>2. Click <strong>SHORTEN</strong> to generate all links</p>
+        <p>3. <strong>Markdown</strong> - [Roblox URL](Short URL) - shown first</p>
+        <p>4. <strong>Original</strong> - your original URL</p>
+        <p>5. <strong>Roblox</strong> - converted to www.roblox.com</p>
+        <p>6. <strong>Shortened</strong> - the short link</p>
+        <p>7. Click <strong>copy</strong> on any block to copy</p>
+      </div>
+      <button onclick="closeTutorial()" class="mt-4 w-full btn-primary py-2 rounded-full font-medium">Got it!</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- CONFIG ----------
+      const STORE_KEY = 'voidlure_links_v1';
+      const BASE_URL = 'voidlurehyper.vercel.app';
+
+      // DOM refs
+      const urlInput = document.getElementById('urlInput');
+      const shortenBtn = document.getElementById('shortenBtn');
+      const resultBox = document.getElementById('result');
+      const shortLink = document.getElementById('shortLink');
+      const copyBtn = document.getElementById('copyBtn');
+      const historyList = document.getElementById('historyList');
+      const linkTypeSelect = document.getElementById('linkType');
+      const themeTags = document.querySelectorAll('.theme-tag');
+      const card = document.querySelector('.card');
+      const body = document.body;
+      const themeRow = document.querySelector('.theme-row-bg');
+      const codeBlocks = document.getElementById('codeBlocks');
+      const codeText1 = document.getElementById('codeText1');
+      const codeText2 = document.getElementById('codeText2');
+      const codeText3 = document.getElementById('codeText3');
+      const markdownBlock = document.getElementById('markdownBlock');
+      const markdownText = document.getElementById('markdownText');
+      const markdownCopyBtn = document.getElementById('markdownCopyBtn');
+
+      // ---------- TUTORIAL ----------
+      window.showTutorial = function() {
+        document.getElementById('tutorialModal').style.display = 'flex';
+      };
+      window.closeTutorial = function() {
+        document.getElementById('tutorialModal').style.display = 'none';
+      };
+      document.getElementById('tutorialModal').addEventListener('click', function(e) {
+        if (e.target === this) closeTutorial();
+      });
+
+      // ---------- THEME ENGINE ----------
+      const themes = {
+        default: {
+          cardBg: 'rgba(18,18,18,0.8)',
+          cardBorder: 'rgba(255,255,255,0.06)',
+          inputBg: '#141414',
+          inputBorder: '#2a2a2a',
+          btnBg: '#2a2a2a',
+          btnBorder: '#3a3a3a',
+          btnHover: '#3d3d3d',
+          textColor: '#f0f0f0',
+          accent: '#888',
+          bodyBg: 'linear-gradient(145deg, #0b0b0b 0%, #1a1a1a 100%)',
+          historyBg: '#111',
+          historyBorder: '#252525',
+          rowBg: '#1a1a1a',
+          rowBorder: '#2a2a2a',
+          selectBg: '#1e1e1e',
+          selectBorder: '#333'
+        },
+        aurora: {
+          cardBg: 'rgba(20,40,60,0.85)',
+          cardBorder: 'rgba(100,200,255,0.2)',
+          inputBg: '#0f1f2f',
+          inputBorder: '#2a4a6a',
+          btnBg: '#1a3a5a',
+          btnBorder: '#3a6a8a',
+          btnHover: '#2a5a7a',
+          textColor: '#e0f0ff',
+          accent: '#6ab0ff',
+          bodyBg: 'linear-gradient(145deg, #0a1a2a 0%, #1a2a4a 100%)',
+          historyBg: '#0f1f2f',
+          historyBorder: '#2a4a6a',
+          rowBg: '#0f1f2f',
+          rowBorder: '#2a4a6a',
+          selectBg: '#0f1f2f',
+          selectBorder: '#2a4a6a'
+        },
+        twilight: {
+          cardBg: 'rgba(40,20,60,0.85)',
+          cardBorder: 'rgba(180,100,200,0.2)',
+          inputBg: '#1a0f2f',
+          inputBorder: '#4a2a6a',
+          btnBg: '#3a1a5a',
+          btnBorder: '#5a3a8a',
+          btnHover: '#4a2a7a',
+          textColor: '#f0e0ff',
+          accent: '#b06ad0',
+          bodyBg: 'linear-gradient(145deg, #1a0a2a 0%, #2a1a3a 100%)',
+          historyBg: '#1a0f2f',
+          historyBorder: '#4a2a6a',
+          rowBg: '#1a0f2f',
+          rowBorder: '#4a2a6a',
+          selectBg: '#1a0f2f',
+          selectBorder: '#4a2a6a'
+        },
+        lavender: {
+          cardBg: 'rgba(50,30,70,0.85)',
+          cardBorder: 'rgba(200,150,255,0.2)',
+          inputBg: '#1a0f3a',
+          inputBorder: '#4a2a7a',
+          btnBg: '#3a2a6a',
+          btnBorder: '#5a3a9a',
+          btnHover: '#4a3a8a',
+          textColor: '#f0e8ff',
+          accent: '#b080e0',
+          bodyBg: 'linear-gradient(145deg, #1a0a3a 0%, #2a1a4a 100%)',
+          historyBg: '#1a0f3a',
+          historyBorder: '#4a2a7a',
+          rowBg: '#1a0f3a',
+          rowBorder: '#4a2a7a',
+          selectBg: '#1a0f3a',
+          selectBorder: '#4a2a7a'
+        },
+        mint: {
+          cardBg: 'rgba(20,50,50,0.85)',
+          cardBorder: 'rgba(100,255,200,0.2)',
+          inputBg: '#0a1f1f',
+          inputBorder: '#2a5a5a',
+          btnBg: '#1a4a4a',
+          btnBorder: '#3a7a7a',
+          btnHover: '#2a6a6a',
+          textColor: '#e0fff0',
+          accent: '#60d0b0',
+          bodyBg: 'linear-gradient(145deg, #0a1a1a 0%, #1a2a2a 100%)',
+          historyBg: '#0a1f1f',
+          historyBorder: '#2a5a5a',
+          rowBg: '#0a1f1f',
+          rowBorder: '#2a5a5a',
+          selectBg: '#0a1f1f',
+          selectBorder: '#2a5a5a'
+        },
+        nebula: {
+          cardBg: 'rgba(40,20,70,0.85)',
+          cardBorder: 'rgba(150,100,255,0.2)',
+          inputBg: '#10082a',
+          inputBorder: '#3a1a7a',
+          btnBg: '#2a1a6a',
+          btnBorder: '#4a2a9a',
+          btnHover: '#3a2a8a',
+          textColor: '#f0e8ff',
+          accent: '#a070e0',
+          bodyBg: 'linear-gradient(145deg, #1a0a3a 0%, #2a1a5a 100%)',
+          historyBg: '#10082a',
+          historyBorder: '#3a1a7a',
+          rowBg: '#10082a',
+          rowBorder: '#3a1a7a',
+          selectBg: '#10082a',
+          selectBorder: '#3a1a7a'
+        },
+        forest: {
+          cardBg: 'rgba(20,50,20,0.85)',
+          cardBorder: 'rgba(100,200,100,0.2)',
+          inputBg: '#0a1f0a',
+          inputBorder: '#2a5a2a',
+          btnBg: '#1a4a1a',
+          btnBorder: '#3a7a3a',
+          btnHover: '#2a6a2a',
+          textColor: '#e8ffe8',
+          accent: '#60c060',
+          bodyBg: 'linear-gradient(145deg, #0a1a0a 0%, #1a2a1a 100%)',
+          historyBg: '#0a1f0a',
+          historyBorder: '#2a5a2a',
+          rowBg: '#0a1f0a',
+          rowBorder: '#2a5a2a',
+          selectBg: '#0a1f0a',
+          selectBorder: '#2a5a2a'
+        },
+        moonlight: {
+          cardBg: 'rgba(40,40,60,0.85)',
+          cardBorder: 'rgba(200,200,220,0.2)',
+          inputBg: '#0f0f1f',
+          inputBorder: '#3a3a5a',
+          btnBg: '#2a2a4a',
+          btnBorder: '#4a4a7a',
+          btnHover: '#3a3a6a',
+          textColor: '#f0f0ff',
+          accent: '#8888bb',
+          bodyBg: 'linear-gradient(145deg, #1a1a2a 0%, #2a2a3a 100%)',
+          historyBg: '#0f0f1f',
+          historyBorder: '#3a3a5a',
+          rowBg: '#0f0f1f',
+          rowBorder: '#3a3a5a',
+          selectBg: '#0f0f1f',
+          selectBorder: '#3a3a5a'
+        },
+        ocean: {
+          cardBg: 'rgba(20,40,70,0.85)',
+          cardBorder: 'rgba(50,150,255,0.2)',
+          inputBg: '#0a152a',
+          inputBorder: '#2a4a7a',
+          btnBg: '#1a3a6a',
+          btnBorder: '#3a6a9a',
+          btnHover: '#2a5a8a',
+          textColor: '#e0f0ff',
+          accent: '#5090dd',
+          bodyBg: 'linear-gradient(145deg, #0a1a3a 0%, #1a2a4a 100%)',
+          historyBg: '#0a152a',
+          historyBorder: '#2a4a7a',
+          rowBg: '#0a152a',
+          rowBorder: '#2a4a7a',
+          selectBg: '#0a152a',
+          selectBorder: '#2a4a7a'
+        },
+        sunset: {
+          cardBg: 'rgba(70,40,20,0.85)',
+          cardBorder: 'rgba(255,150,100,0.2)',
+          inputBg: '#2a150a',
+          inputBorder: '#6a3a2a',
+          btnBg: '#5a2a1a',
+          btnBorder: '#8a4a3a',
+          btnHover: '#7a3a2a',
+          textColor: '#fff0e0',
+          accent: '#dd8860',
+          bodyBg: 'linear-gradient(145deg, #3a1a0a 0%, #4a2a1a 100%)',
+          historyBg: '#2a150a',
+          historyBorder: '#6a3a2a',
+          rowBg: '#2a150a',
+          rowBorder: '#6a3a2a',
+          selectBg: '#2a150a',
+          selectBorder: '#6a3a2a'
+        },
+        crimson: {
+          cardBg: 'rgba(70,20,20,0.85)',
+          cardBorder: 'rgba(255,80,80,0.2)',
+          inputBg: '#2a0a0a',
+          inputBorder: '#6a2a2a',
+          btnBg: '#5a1a1a',
+          btnBorder: '#8a3a3a',
+          btnHover: '#7a2a2a',
+          textColor: '#ffe8e8',
+          accent: '#dd6060',
+          bodyBg: 'linear-gradient(145deg, #3a0a0a 0%, #4a1a1a 100%)',
+          historyBg: '#2a0a0a',
+          historyBorder: '#6a2a2a',
+          rowBg: '#2a0a0a',
+          rowBorder: '#6a2a2a',
+          selectBg: '#2a0a0a',
+          selectBorder: '#6a2a2a'
+        },
+        light: {
+          cardBg: 'rgba(240,240,240,0.9)',
+          cardBorder: 'rgba(0,0,0,0.1)',
+          inputBg: '#ffffff',
+          inputBorder: '#cccccc',
+          btnBg: '#e0e0e0',
+          btnBorder: '#bbbbbb',
+          btnHover: '#cccccc',
+          textColor: '#111111',
+          accent: '#666666',
+          bodyBg: 'linear-gradient(145deg, #e8e8e8 0%, #d0d0d0 100%)',
+          historyBg: '#f5f5f5',
+          historyBorder: '#dddddd',
+          rowBg: '#f0f0f0',
+          rowBorder: '#dddddd',
+          selectBg: '#ffffff',
+          selectBorder: '#cccccc'
+        }
+      };
+
+      let currentTheme = 'default';
+
+      function applyTheme(themeName) {
+        const theme = themes[themeName];
+        if (!theme) return;
+        currentTheme = themeName;
+        
+        body.className = '';
+        if (themeName !== 'default') {
+          body.classList.add(`theme-${themeName}`);
+        }
+        
+        card.className = 'card rounded-3xl p-6 md:p-7 text-white';
+        if (themeName !== 'default') {
+          card.classList.add(`theme-${themeName}`);
+        }
+        card.style.background = theme.cardBg;
+        card.style.borderColor = theme.cardBorder;
+        
+        themeRow.style.background = theme.rowBg;
+        themeRow.style.borderColor = theme.rowBorder;
+        
+        const historyContainer = document.getElementById('historyContainer');
+        historyContainer.style.background = theme.historyBg;
+        historyContainer.style.borderColor = theme.historyBorder;
+        
+        document.querySelectorAll('.input-dark').forEach(el => {
+          el.style.background = theme.inputBg;
+          el.style.borderColor = theme.inputBorder;
+          el.style.color = theme.textColor;
+        });
+        
+        const select = document.getElementById('linkType');
+        select.style.background = theme.selectBg;
+        select.style.borderColor = theme.selectBorder;
+        select.style.color = theme.textColor;
+        
+        document.querySelectorAll('.btn-primary').forEach(el => {
+          el.style.background = theme.btnBg;
+          el.style.borderColor = theme.btnBorder;
+          el.style.color = theme.textColor;
+        });
+        
+        const resultDiv = document.querySelector('#result .bg-\\[\\#141414\\]');
+        if (resultDiv) {
+          resultDiv.style.background = theme.inputBg;
+          resultDiv.style.borderColor = theme.inputBorder;
+        }
+        
+        document.querySelectorAll('.link-highlight').forEach(el => {
+          el.style.color = theme.accent;
+        });
+        
+        themeTags.forEach(tag => {
+          tag.classList.remove('active');
+          if (tag.dataset.theme === themeName) {
+            tag.classList.add('active');
+          }
+        });
+        
+        const historyItems = document.querySelectorAll('.history-item');
+        historyItems.forEach(item => {
+          if (themeName === 'light') {
+            item.style.color = '#333';
+            const link = item.querySelector('a');
+            if (link) link.style.color = '#555';
+          } else {
+            item.style.color = '';
+            const link = item.querySelector('a');
+            if (link) link.style.color = '';
+          }
+        });
+        
+        // Update code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+          if (themeName === 'light') {
+            block.style.background = '#f0f0f0';
+            block.style.borderColor = '#ccc';
+            block.querySelector('.code-text').style.color = '#222';
+          } else {
+            block.style.background = '#0d0d0d';
+            block.style.borderColor = '#2a2a2a';
+            block.querySelector('.code-text').style.color = '#e0e0e0';
+          }
+        });
+        
+        // Update markdown block
+        if (themeName === 'light') {
+          markdownBlock.style.background = '#f0f0f0';
+          markdownBlock.style.borderColor = '#ccc';
+          markdownText.style.color = '#222';
+        } else {
+          markdownBlock.style.background = '#0d0d0d';
+          markdownBlock.style.borderColor = '#2a2a2a';
+          markdownText.style.color = '#e0e0e0';
+        }
+        
+        localStorage.setItem('voidlure_theme', themeName);
+      }
+
+      themeTags.forEach(tag => {
+        tag.addEventListener('click', function() {
+          const theme = this.dataset.theme;
+          if (theme) applyTheme(theme);
+        });
+      });
+
+      // ---------- STORAGE ----------
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch { return {}; }
+      }
+      function saveStore(store) {
+        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      }
+
+      // ---------- HELPERS ----------
+      function makeRandomCode(len = 6) {
+        const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        const arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        let code = '';
+        for (let i = 0; i < len; i++) {
+          if (i === 0) {
+            const letters = 'abcdefghijklmnopqrstuvwxyz';
+            code += letters.charAt(Math.floor(Math.random() * letters.length));
+          } else {
+            code += alphabet.charAt(arr[i] % alphabet.length);
+          }
+        }
+        return code;
+      }
+
+      function isValidUrl(value) {
+        try {
+          const u = new URL(value);
+          return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch { return false; }
+      }
+
+      // ---------- CONVERT TO WWW.ROBLOX.COM ----------
+      function convertToRobloxUrl(originalUrl) {
+        try {
+          const url = new URL(originalUrl);
+          url.hostname = 'www.roblox.com';
+          return url.toString();
+        } catch (_) {
+          return originalUrl;
+        }
+      }
+
+      // ---------- HYPERLINK GENERATOR ----------
+      function generateHyperlink(originalUrl) {
+        if (!originalUrl) return null;
+        try {
+          const url = new URL(originalUrl);
+          if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+          
+          const store = loadStore();
+          for (const [code, storedUrl] of Object.entries(store)) {
+            if (storedUrl === originalUrl) {
+              return {
+                code: code,
+                display: `https://${BASE_URL}/#/${code}`,
+                actual: originalUrl
+              };
+            }
+          }
+          
+          let code;
+          let attempts = 0;
+          do {
+            code = makeRandomCode(6);
+            attempts++;
+            if (attempts > 20) { code = makeRandomCode(7); break; }
+          } while (store[code]);
+          
+          store[code] = originalUrl;
+          saveStore(store);
+          
+          return {
+            code: code,
+            display: `https://${BASE_URL}/#/${code}`,
+            actual: originalUrl
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function buildRedirectUrl(code) {
+        return `https://${BASE_URL}/#/${code}`;
+      }
+
+      // ---------- UI ----------
+      function showError(msg) {
+        const err = document.getElementById('errorMsg') || (() => { 
+          const e = document.createElement('p'); 
+          e.id = 'errorMsg'; 
+          e.className = 'text-red-400 text-xs mt-2'; 
+          document.querySelector('.card').appendChild(e); 
+          return e; 
+        })();
+        err.textContent = msg;
+        err.style.display = 'block';
+      }
+      function hideError() {
+        const err = document.getElementById('errorMsg');
+        if (err) { err.style.display = 'none'; }
+      }
+
+      // ---------- RENDER HISTORY ----------
+      function renderHistory() {
+        const store = loadStore();
+        const entries = Object.entries(store);
+        if (entries.length === 0) {
+          historyList.innerHTML = `<div class="text-gray-500 italic flex items-center gap-1"><span>⌛</span> no links yet</div>`;
+          return;
+        }
+        const latest = entries.slice(-6).reverse();
+        let html = '';
+        latest.forEach(([code, url]) => {
+          const redirectUrl = buildRedirectUrl(code);
+          html += `<div class="history-item flex justify-between items-center text-gray-300">
+            <span class="truncate max-w-[50%] text-[11px]">${url}</span>
+            <a href="${redirectUrl}" target="_blank" class="text-white/70 hover:text-white text-[10px] font-mono">${redirectUrl}</a>
+          </div>`;
+        });
+        historyList.innerHTML = html;
+        
+        const theme = localStorage.getItem('voidlure_theme') || 'default';
+        if (theme === 'light') {
+          document.querySelectorAll('.history-item').forEach(item => {
+            item.style.color = '#333';
+            const link = item.querySelector('a');
+            if (link) link.style.color = '#555';
+          });
+        }
+      }
+
+      // ---------- SHORTEN ACTION ----------
+      async function shortenUrl() {
+        hideError();
+        const originalUrl = urlInput.value.trim();
+        if (!originalUrl) {
+          showError('paste a URL');
+          return;
+        }
+        if (!isValidUrl(originalUrl)) {
+          showError('valid http/https URL required');
+          return;
+        }
+
+        try {
+          shortenBtn.disabled = true;
+          shortenBtn.textContent = '…';
+          
+          const hyperlink = generateHyperlink(originalUrl);
+          if (!hyperlink) {
+            showError('Failed to generate hyperlink');
+            return;
+          }
+          
+          const redirectUrl = buildRedirectUrl(hyperlink.code);
+          shortLink.href = redirectUrl;
+          shortLink.textContent = redirectUrl;
+          resultBox.classList.remove('hidden');
+          
+          // Convert to Roblox URL
+          const robloxUrl = convertToRobloxUrl(originalUrl);
+          
+          // Markdown block with https*:*// format (escaped colon)
+          // Replace https:// with https*:*
+          const escapedRobloxUrl = robloxUrl.replace(/^https?:\/\//, "https*:*//");
+          const escapedRedirectUrl = redirectUrl.replace(/^https?:\/\//, "https*:*//");
+
+          const markdownLink = `[${escapedRobloxUrl}](${escapedRedirectUrl})`;
+
+          markdownBlock.classList.remove('hidden');
+          markdownText.textContent = markdownLink;
+          
+          // Show 3 code blocks
+          codeBlocks.classList.remove('hidden');
+          
+          // Block 1: Original URL
+          codeText1.textContent = originalUrl;
+          
+          // Block 2: Roblox URL (www.roblox.com)
+          codeText2.textContent = robloxUrl;
+          
+          // Block 3: Shortened URL
+          codeText3.textContent = redirectUrl;
+          
+          urlInput.value = '';
+          urlInput.focus();
+          renderHistory();
+        } catch (err) {
+          showError('something went wrong');
+          console.error(err);
+        } finally {
+          shortenBtn.disabled = false;
+          shortenBtn.textContent = 'SHORTEN';
+        }
+      }
+
+      // Copy main link
+      async function copyLink() {
+        const link = shortLink.textContent;
+        if (!link) return;
+        copyBtn.disabled = true;
+        const prev = copyBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(link);
+          copyBtn.textContent = 'copied!';
+          setTimeout(() => { copyBtn.textContent = prev; copyBtn.disabled = false; }, 1400);
+        } catch {
+          try {
+            const tmp = document.createElement('textarea');
+            tmp.value = link;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            copyBtn.textContent = 'copied!';
+            setTimeout(() => { copyBtn.textContent = prev; copyBtn.disabled = false; }, 1400);
+          } catch {
+            copyBtn.textContent = 'failed';
+            setTimeout(() => { copyBtn.textContent = prev; copyBtn.disabled = false; }, 1400);
+          }
+        }
+      }
+
+      // Copy code block links
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('code-copy-btn')) {
+          const targetId = e.target.getAttribute('data-target');
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            const text = targetEl.textContent;
+            if (text) {
+              const prev = e.target.textContent;
+              navigator.clipboard.writeText(text).then(() => {
+                e.target.textContent = 'copied!';
+                setTimeout(() => { e.target.textContent = prev; }, 1400);
+              }).catch(() => {
+                const tmp = document.createElement('textarea');
+                tmp.value = text;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                document.body.removeChild(tmp);
+                e.target.textContent = 'copied!';
+                setTimeout(() => { e.target.textContent = prev; }, 1400);
+              });
+            }
+          }
+        }
+      });
+
+      // Copy markdown
+      markdownCopyBtn.addEventListener('click', function() {
+        const text = markdownText.textContent;
+        if (text) {
+          const prev = this.textContent;
+          navigator.clipboard.writeText(text).then(() => {
+            this.textContent = 'copied!';
+            setTimeout(() => { this.textContent = prev; }, 1400);
+          }).catch(() => {
+            const tmp = document.createElement('textarea');
+            tmp.value = text;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            this.textContent = 'copied!';
+            setTimeout(() => { this.textContent = prev; }, 1400);
+          });
+        }
+      });
+
+      // ---------- REDIRECT (hash) ----------
+      function handleHashRedirect() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#/')) return;
+        const code = hash.slice(2);
+        if (!code) return;
+        const store = loadStore();
+        const longUrl = store[code];
+        if (longUrl) {
+          // Use replace to avoid adding to history, but show the page for a split second
+          // We want to keep the page visible, so we use a small timeout before redirect
+          // This ensures the page is fully rendered before the redirect
+          setTimeout(() => {
+            window.location.replace(longUrl);
+          }, 50); // 50ms is enough to paint the page
+        } else {
+          window.location.hash = '';
+          showError('short link not found');
+        }
+      }
+
+      // ---------- EVENTS ----------
+      shortenBtn.addEventListener('click', shortenUrl);
+      copyBtn.addEventListener('click', copyLink);
+      urlInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') shortenUrl();
+      });
+      window.addEventListener('hashchange', handleHashRedirect);
+
+      // ---------- INIT ----------
+      (function init() {
+        // Handle redirect after the page is fully loaded
+        // We delay the hash check to ensure the UI is painted
+        // This prevents the white flash from being skipped
+        window.addEventListener('load', function() {
+          // Small delay to ensure the page is rendered
+          setTimeout(handleHashRedirect, 100);
+        });
+        
+        const savedTheme = localStorage.getItem('voidlure_theme') || 'default';
+        applyTheme(savedTheme);
+        
+        renderHistory();
+        const store = loadStore();
+        const keys = Object.keys(store);
+        if (keys.length > 0) {
+          const lastCode = keys[keys.length - 1];
+          const redirectUrl = buildRedirectUrl(lastCode);
+          shortLink.href = redirectUrl;
+          shortLink.textContent = redirectUrl;
+          resultBox.classList.remove('hidden');
+          
+          const lastUrl = store[lastCode];
+          const robloxUrl = convertToRobloxUrl(lastUrl);
+          
+          markdownBlock.classList.remove('hidden');
+          markdownText.textContent = `[${robloxUrl}](${redirectUrl})`;
+          
+          codeBlocks.classList.remove('hidden');
+          codeText1.textContent = lastUrl;
+          codeText2.textContent = robloxUrl;
+          codeText3.textContent = redirectUrl;
+        }
+        console.log('VoidLure · hyperlink gen ready');
+      })();
+
+    })();
+  </script>
+
+</body>
+</html>
